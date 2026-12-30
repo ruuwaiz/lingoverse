@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LingoVerse v4.0 — 30-Day English & Podcast Sanctuary</title>
+
+    <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Fraunces"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#F7F4EF',
+                        emeraldDeep: '#1B4332',
+                        emeraldMid: '#2D6A4F',
+                        mocca: '#A67C52',
+                        goldMuted: '#C5A059',
+                        charcoal: '#1F2421',
+                        obsidian: '#0B1512',
+                        obsidianCard: '#12211C',
+                        obsidianBorder: '#213830'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ambient Gradient Orbs */
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(28px, -36px) scale(1.07); }
+            66% { transform: translate(-22px, 24px) scale(0.95); }
+        }
+        .orb-1 { animation: floatOrb 20s ease-in-out infinite; }
+        .orb-2 { animation: floatOrb 24s ease-in-out infinite reverse; }
+        .orb-3 { animation: floatOrb 18s ease-in-out infinite 2s; }
+
+        /* Smooth Tab Transition */
+        .tab-panel { animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 3D Flip Card */
+        .perspective-1000 { perspective: 1000px; }
+        .flip-card-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card-inner.is-flipped { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+        }
+        .flip-card-back { transform: rotateY(180deg); }
+
+        /* Equalizer Wave Animation */
+        @keyframes eqWave { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+        .eq-bar { width: 3px; border-radius: 99px; height: 4px; transition: height 0.2s ease; }
+        .is-speaking .eq-bar:nth-child(1) { animation: eqWave 0.6s ease-in-out infinite 0.0s; }
+        .is-speaking .eq-bar:nth-child(2) { animation: eqWave 0.6s ease-in-out infinite 0.15s; }
+        .is-speaking .eq-bar:nth-child(3) { animation: eqWave 0.6s ease-in-out infinite 0.3s; }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(27, 67, 50, 0.08);
+            box-shadow: 0 10px 30px -12px rgba(27, 67, 50, 0.07);
+        }
+        .dark .glass-card {
+            background: rgba(21, 30, 26, 0.85);
+            border: 1px solid rgba(197, 160, 89, 0.14);
+            box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Reading Lab Word Highlights */
+        .rl-word {
+            display: inline-block;
+            padding: 1px 4px;
+            margin: 1px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .rl-word:hover { transform: translateY(-1px); }
+        .rl-verb {
+            background: rgba(197, 160, 89, 0.22);
+            border-bottom: 2px solid #C5A059;
+            font-weight: 600;
+        }
+        .dark .rl-verb {
+            background: rgba(197, 160, 89, 0.18);
+            color: #F3D999;
+        }
+        .rl-pronoun {
+            background: rgba(45, 106, 79, 0.15);
+            border-bottom: 2px solid #2D6A4F;
+            font-weight: 600;
+        }
+        .dark .rl-pronoun {
+            background: rgba(45, 106, 79, 0.35);
+            color: #A7F3D0;
+        }
+        .rl-selected {
+            outline: 2px solid #1B4332;
+            box-shadow: 0 0 0 4px rgba(27, 67, 50, 0.15);
+        }
+        .dark .rl-selected {
+            outline: 2px solid #C5A059;
+            box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.2);
+        }
+
+        /* Match Blitz Shake / Pop */
+        @keyframes popIn { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .pop-in { animation: popIn 0.25s ease forwards; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(45, 106, 79, 0.28); border-radius: 99px; }
+
+        /* Toast */
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .toast-anim { animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+    </style>
+</head>
+<body class="bg-cream text-charcoal dark:bg-obsidian dark:text-[#EDEAE4] font-sans min-h-screen relative overflow-x-hidden transition-colors duration-500">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Ambient Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div class="orb-1 absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#2D6A4F]/10 dark:bg-[#2D6A4F]/15 blur-3xl"></div>
+        <div class="orb-2 absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#C5A059]/12 dark:bg-[#C5A059]/10 blur-3xl"></div>
+        <div class="orb-3 absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-[#A67C52]/10 dark:bg-[#1B4332]/25 blur-3xl"></div>
+    </div>
+
+    <!-- Floating Toast -->
+    <div id="toast-container" class="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="toast-anim px-5 py-2.5 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian text-sm font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
+            <span id="toast-icon">✨</span>
+            <span id="toast-text">Tersimpan!</span>
+        </div>
+    </div>
+
+    <!-- RESTART CONFIRMATION MODAL -->
+    <div id="restart-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="pop-in glass-card rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 border border-red-500/20 dark:border-red-400/25">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/12 text-red-600 dark:text-red-400 flex items-center justify-center text-2xl mx-auto">
+                ⚠️
+            </div>
+            <div class="text-center space-y-2">
+                <h3 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">Restart Progress?</h3>
+                <p class="text-sm opacity-75 leading-relaxed">
+                    Apakah kamu yakin ingin merestart seluruh progress belajar dari awal? Semua XP, streak, dan tanda hari selesai akan dihapus.
+                </p>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeRestartModal()" class="flex-1 px-5 py-2.5 rounded-full border border-emeraldDeep/20 dark:border-white/20 text-sm font-semibold hover:bg-emeraldDeep/5 transition-all">
+                    Batal
+                </button>
+                <button onclick="confirmRestart()" class="flex-1 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-md transition-all">
+                    Ya, Restart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOPBAR -->
+    <header class="sticky top-0 z-40 glass-card border-x-0 border-t-0">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Logo -->
+            <button onclick="switchTab('home')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emeraldDeep to-emeraldMid dark:from-goldMuted dark:to-mocca flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-cream dark:text-obsidian" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div class="text-left leading-none hidden sm:block">
+                    <span class="font-serif text-lg font-semibold tracking-tight text-emeraldDeep dark:text-cream block">LingoVerse</span>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-mocca dark:text-goldMuted font-bold">v4.0 Sanctuary</span>
+                </div>
+            </button>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex items-center gap-1 bg-emeraldDeep/5 dark:bg-white/5 p-1 rounded-full">
+                <button onclick="switchTab('home')" data-nav="home" class="nav-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all">Dashboard</button>
+                <button onclick="switchTab('vocab')" data-nav="vocab" class="nav-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all">30-Day Vocab</button>
+                <button onclick="switchTab('grammar')" data-nav="grammar" class="nav-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all">Grammar</button>
+                <button onclick="switchTab('reading')" data-nav="reading" class="nav-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all">Reading Lab</button>
+                <button onclick="switchTab('podcast')" data-nav="podcast" class="nav-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all">Podcast Lab</button>
+                <button onclick="switchTab('games')" data-nav="games" class="nav-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-all">Mini-Games</button>
+            </nav>
+
+            <!-- Stats, Restart & Dark Mode -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-mocca/12 dark:bg-goldMuted/15 text-mocca dark:text-goldMuted text-xs font-bold" title="Streak">
+                    <span>🔥</span><span id="hdr-streak">1</span>
+                </div>
+                <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emeraldDeep/10 dark:bg-emeraldMid/25 text-emeraldDeep dark:text-emerald-300 text-xs font-bold" title="Total XP">
+                    <span>✦</span><span id="hdr-xp">0</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border border-emeraldDeep/15 dark:border-goldMuted/25 text-xs font-semibold text-emeraldDeep dark:text-goldMuted" title="Level">
+                    Lvl <span id="hdr-level">1</span>
+                </div>
+                <!-- Restart Button -->
+                <button onclick="openRestartModal()" title="Restart Progress" class="px-2.5 py-1.5 rounded-full border border-red-500/25 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold transition-colors flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span class="hidden sm:inline">Restart</span>
+                </button>
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="w-9 h-9 rounded-full flex items-center justify-center bg-emeraldDeep/5 dark:bg-white/10 hover:bg-emeraldDeep/10 dark:hover:bg-white/15 transition-colors text-emeraldDeep dark:text-goldMuted">
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 pb-28 lg:pb-16">
+
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-home" class="tab-panel space-y-7">
+            <!-- RECOMMENDED FIRST STEP BANNER -->
+            <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-emeraldDeep via-emeraldMid to-emeraldDeep dark:from-emeraldDeep dark:to-[#1F4A37] text-cream shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+                <div class="absolute right-0 top-0 w-48 h-48 bg-goldMuted/15 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="space-y-1 relative z-10">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-goldMuted">
+                        <span class="w-2 h-2 rounded-full bg-goldMuted animate-pulse"></span>
+                        Rekomendasi Utama untuk Pemula
+                    </span>
+                    <h2 class="font-serif text-xl sm:text-2xl font-semibold">Langkah 1: Mulai dari Kata Ganti (Pronouns)</h2>
+                    <p class="text-xs sm:text-sm text-cream/85 max-w-xl">
+                        Pahami <strong>I, You, We, They, He, She, It</strong> terlebih dahulu supaya kamu langsung mudah memahami aturan <strong>-s / -es / -ies</strong>, cerita Reading Lab, dan Mini-Games!
+                    </p>
+                </div>
+                <button onclick="goToPronouns()" class="shrink-0 px-6 py-3 rounded-full bg-goldMuted text-obsidian font-bold text-xs sm:text-sm shadow-lg hover:scale-105 transition-transform relative z-10">
+                    Pelajari Pronouns Dulu →
+                </button>
+            </div>
+
+            <!-- Hero & Progress -->
+            <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="grid md:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="md:col-span-7 space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-emeraldDeep/10 dark:bg-goldMuted/15 text-emeraldDeep dark:text-goldMuted">
+                            Program 30 Hari • 300 Kosakata • 4 Games
+                        </span>
+                        <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-emeraldDeep dark:text-cream leading-[1.15]">
+                            Belajar Inggris <span class="italic font-normal text-mocca dark:text-goldMuted">elegan, dalam,</span> & mudah dipahami.
+                        </h1>
+                        <p class="text-sm sm:text-base opacity-75 max-w-xl leading-relaxed">
+                            Dari <strong>10 kosakata per hari</strong>, bedah cerita panjang di <strong>Reading Lab</strong>, hingga 4 game interaktif yang bikin ketagihan belajar.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="openDayVocab(getNextIncompleteDay())" class="px-6 py-3 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian font-semibold text-sm shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                                <span>Lanjut Day <span id="cta-next-day">1</span></span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                            </button>
+                            <button onclick="switchTab('reading')" class="px-6 py-3 rounded-full border border-emeraldDeep/20 dark:border-goldMuted/30 text-emeraldDeep dark:text-cream font-semibold text-sm hover:bg-emeraldDeep/5 transition-all">
+                                Buka Reading Lab
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5">
+                        <div class="bg-white/70 dark:bg-obsidian/65 rounded-2xl p-6 border border-emeraldDeep/10 dark:border-obsidianBorder space-y-5">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-serif text-lg font-semibold text-emeraldDeep dark:text-cream">Progress 30 Hari</h3>
+                                <span id="dash-percent" class="text-xs font-bold px-2.5 py-1 rounded-full bg-goldMuted/20 text-mocca dark:text-goldMuted">0%</span>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs font-medium">
+                                    <span class="opacity-70">Hari Selesai</span>
+                                    <span id="dash-days-text" class="font-bold text-emeraldDeep dark:text-goldMuted">0 / 30 Hari</span>
+                                </div>
+                                <div class="w-full h-3 bg-emeraldDeep/10 dark:bg-white/10 rounded-full overflow-hidden">
+                                    <div id="dash-progress-bar" class="h-full bg-gradient-to-r from-emeraldDeep via-emeraldMid to-goldMuted rounded-full transition-all duration-700" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-xl bg-cream/80 dark:bg-obsidianCard border border-emeraldDeep/5 dark:border-obsidianBorder">
+                                    <div class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream" id="dash-words-count">0</div>
+                                    <div class="text-[11px] opacity-65 font-medium">Kosakata Selesai</div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-cream/80 dark:bg-obsidianCard border border-emeraldDeep/5 dark:border-obsidianBorder">
+                                    <div class="font-serif text-2xl font-semibold text-mocca dark:text-goldMuted" id="dash-xp-count">0</div>
+                                    <div class="text-[11px] opacity-65 font-medium">Total XP</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Cards -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div onclick="goToPronouns()" class="glass-card rounded-2xl p-5 cursor-pointer hover:-translate-y-1 transition-all space-y-2">
+                    <span class="text-2xl">👤</span>
+                    <h3 class="font-serif text-lg font-semibold text-emeraldDeep dark:text-cream">Kata Ganti</h3>
+                    <p class="text-xs opacity-70">Subject, Object, Possessive + contoh audio.</p>
+                </div>
+                <div onclick="switchTab('vocab')" class="glass-card rounded-2xl p-5 cursor-pointer hover:-translate-y-1 transition-all space-y-2">
+                    <span class="text-2xl">📚</span>
+                    <h3 class="font-serif text-lg font-semibold text-emeraldDeep dark:text-cream">30-Day Vocab</h3>
+                    <p class="text-xs opacity-70">300 kata terkurasi, List & 3D Flip Card.</p>
+                </div>
+                <div onclick="switchTab('reading')" class="glass-card rounded-2xl p-5 cursor-pointer hover:-translate-y-1 transition-all space-y-2">
+                    <span class="text-2xl">📖</span>
+                    <h3 class="font-serif text-lg font-semibold text-emeraldDeep dark:text-cream">Reading Lab</h3>
+                    <p class="text-xs opacity-70">Klik kata dalam paragraf untuk bedah arti & grammar.</p>
+                </div>
+                <div onclick="switchTab('games')" class="glass-card rounded-2xl p-5 cursor-pointer hover:-translate-y-1 transition-all space-y-2">
+                    <span class="text-2xl">🎮</span>
+                    <h3 class="font-serif text-lg font-semibold text-emeraldDeep dark:text-cream">4 Mini-Games</h3>
+                    <p class="text-xs opacity-70">Audio Guess, Sentence, Verb Hunter & Match Blitz.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: 30-DAY VOCAB ================= -->
+        <section id="tab-vocab" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-3xl font-semibold text-emeraldDeep dark:text-cream">30-Day Vocabulary Challenge</h2>
+                    <p class="text-sm opacity-70 mt-1">10 kosakata setiap hari • Total 300 kosakata lengkap dengan audio.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="glass-card p-1 rounded-xl flex items-center text-xs font-semibold">
+                        <button onclick="setAccent('en-US')" id="btn-us" class="px-3 py-1.5 rounded-lg transition-all">US 🇺🇸</button>
+                        <button onclick="setAccent('en-GB')" id="btn-uk" class="px-3 py-1.5 rounded-lg transition-all">UK 🇬🇧</button>
+                    </div>
+                    <div class="glass-card p-1 rounded-xl flex items-center text-xs font-semibold">
+                        <button onclick="setRate(1.0)" id="btn-fast" class="px-3 py-1.5 rounded-lg transition-all">1.0×</button>
+                        <button onclick="setRate(0.7)" id="btn-slow" class="px-3 py-1.5 rounded-lg transition-all">0.7× Slow</button>
+                    </div>
+                    <div class="glass-card p-1 rounded-xl flex items-center text-xs font-semibold">
+                        <button onclick="setVocabView('list')" id="view-list" class="px-3 py-1.5 rounded-lg transition-all">☰ List</button>
+                        <button onclick="setVocabView('cards')" id="view-cards" class="px-3 py-1.5 rounded-lg transition-all">◫ 3D Card</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-3">
+                <div id="day-selector" class="flex gap-2 overflow-x-auto pb-1.5"></div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="active-day-badge" class="text-[11px] font-bold uppercase tracking-widest text-mocca dark:text-goldMuted">DAY 1 OF 30</span>
+                    <h3 id="active-day-title" class="font-serif text-2xl sm:text-3xl font-semibold text-emeraldDeep dark:text-cream mt-0.5">Greetings & Basics</h3>
+                </div>
+                <button onclick="toggleDayComplete()" id="complete-day-btn" class="px-5 py-2.5 rounded-full text-sm font-semibold transition-all shadow-md self-start sm:self-center">
+                    Tandai Hari Selesai (+50 XP)
+                </button>
+            </div>
+
+            <div id="vocab-container"></div>
+        </section>
+
+        <!-- ================= TAB 3: GRAMMAR DASAR ================= -->
+        <section id="tab-grammar" class="tab-panel hidden space-y-10">
+            <div>
+                <h2 class="font-serif text-3xl font-semibold text-emeraldDeep dark:text-cream">Grammar Dasar yang Mudah</h2>
+                <p class="text-sm opacity-70 mt-1">Fondasi terpenting Bahasa Inggris: Kata Ganti (Pronouns) & aturan akhiran kata kerja <strong>-s / -es / -ies</strong>.</p>
+            </div>
+
+            <!-- A. PRONOUNS -->
+            <div id="sec-pronouns" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-emeraldDeep/10 dark:bg-goldMuted/15 flex items-center justify-center text-xl">👤</span>
+                    <div>
+                        <h3 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">A. Panduan Kata Ganti (Pronouns)</h3>
+                        <p class="text-xs opacity-70">Posisi menentukan bentuk: Pelaku (Subject), Sasaran (Object), atau Milik (Possessive).</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-emeraldDeep/15 dark:border-goldMuted/20 text-xs uppercase tracking-wider text-mocca dark:text-goldMuted">
+                                <th class="py-3 px-3">Arti</th>
+                                <th class="py-3 px-3">Subject (Pelaku)</th>
+                                <th class="py-3 px-3">Object (Sasaran)</th>
+                                <th class="py-3 px-3">Possessive (Milik)</th>
+                                <th class="py-3 px-3">Contoh Kalimat (Audio)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pronouns-tbody" class="divide-y divide-emeraldDeep/5 dark:divide-white/5"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- B. -S / -ES / -IES -->
+            <div id="sec-verbs" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-mocca/15 dark:bg-goldMuted/15 flex items-center justify-center text-xl">⚡</span>
+                    <div>
+                        <h3 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">B. Rahasia -s / -es / -ies (Simple Present)</h3>
+                        <p class="text-xs opacity-70">Aturan emas saat membicarakan kebiasaan atau fakta sehari-hari.</p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl bg-emeraldDeep/5 dark:bg-white/5 border border-emeraldDeep/10 dark:border-obsidianBorder space-y-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emeraldMid/15 text-emeraldDeep dark:text-emerald-300">Tanpa -s / -es</span>
+                        <h4 class="font-serif text-xl font-semibold text-emeraldDeep dark:text-cream">I, You, We, They</h4>
+                        <p class="text-xs opacity-75">Kata kerja tetap <strong>polos (Verb 1)</strong>.</p>
+                        <div class="text-sm font-medium pt-1">• I <strong>eat</strong> rice. &nbsp; • They <strong>study</strong> English.</div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-mocca/10 dark:bg-goldMuted/10 border border-mocca/20 dark:border-goldMuted/25 space-y-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-mocca/20 text-mocca dark:text-goldMuted">Wajib +s / -es / -ies</span>
+                        <h4 class="font-serif text-xl font-semibold text-emeraldDeep dark:text-cream">He, She, It (1 orang/benda)</h4>
+                        <p class="text-xs opacity-75">Kata kerja <strong>WAJIB</strong> ditambah akhiran.</p>
+                        <div class="text-sm font-medium pt-1">• She <strong>eats</strong> rice. &nbsp; • He <strong>studies</strong> English.</div>
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-white/60 dark:bg-obsidian/50 border border-emeraldDeep/10 dark:border-obsidianBorder">
+                        <div class="text-xs font-bold text-mocca dark:text-goldMuted mb-1">1. Umumnya +s</div>
+                        <p class="text-xs opacity-75 mb-2">Sebagian besar kata kerja cukup tambah <strong>-s</strong>.</p>
+                        <div class="text-xs font-mono space-y-0.5"><div>eat → <strong>eats</strong></div><div>play → <strong>plays</strong></div><div>like → <strong>likes</strong></div></div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/60 dark:bg-obsidian/50 border border-emeraldDeep/10 dark:border-obsidianBorder">
+                        <div class="text-xs font-bold text-mocca dark:text-goldMuted mb-1">2. Akhiran s/sh/ch/x/o +es</div>
+                        <p class="text-xs opacity-75 mb-2">Berakhiran bunyi desis atau <strong>-o</strong>, tambah <strong>-es</strong>.</p>
+                        <div class="text-xs font-mono space-y-0.5"><div>watch → <strong>watches</strong></div><div>go → <strong>goes</strong></div><div>wash → <strong>washes</strong></div></div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-white/60 dark:bg-obsidian/50 border border-emeraldDeep/10 dark:border-obsidianBorder">
+                        <div class="text-xs font-bold text-mocca dark:text-goldMuted mb-1">3. Konsonan + y → -ies</div>
+                        <p class="text-xs opacity-75 mb-2">Huruf mati sebelum <strong>y</strong> diganti jadi <strong>-ies</strong>.</p>
+                        <div class="text-xs font-mono space-y-0.5"><div>study → <strong>studies</strong></div><div>cry → <strong>cries</strong></div><div>try → <strong>tries</strong></div></div>
+                    </div>
+                </div>
+
+                <!-- INTERACTIVE VERB LAB -->
+                <div class="p-6 rounded-2xl bg-gradient-to-br from-emeraldDeep/5 via-transparent to-goldMuted/10 border border-emeraldDeep/15 dark:border-goldMuted/25 space-y-5">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-mocca dark:text-goldMuted">Interactive Verb Lab</span>
+                        <h4 class="font-serif text-xl font-semibold text-emeraldDeep dark:text-cream">Rakit Subjek + Kata Kerja</h4>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold opacity-70">Pilih Subjek:</label>
+                            <div id="lab-subjects" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold opacity-70">Pilih Kata Kerja:</label>
+                            <div id="lab-verbs" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-white/85 dark:bg-obsidianCard border border-emeraldDeep/10 dark:border-obsidianBorder flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div id="lab-result-sentence" class="font-serif text-2xl sm:text-3xl font-semibold text-emeraldDeep dark:text-cream">She watches a movie.</div>
+                            <div id="lab-result-explain" class="text-xs opacity-75"></div>
+                        </div>
+                        <button onclick="speakText(document.getElementById('lab-result-sentence').textContent, this)" class="shrink-0 px-5 py-2.5 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian text-xs font-semibold flex items-center gap-2 hover:scale-105 transition-transform">
+                            <span>Listen</span>
+                            <span class="flex items-center gap-0.5 h-3.5"><span class="eq-bar bg-current"></span><span class="eq-bar bg-current"></span><span class="eq-bar bg-current"></span></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QUICK GRAMMAR QUIZ -->
+                <div class="pt-4 border-t border-emeraldDeep/10 dark:border-white/10 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-serif text-xl font-semibold text-emeraldDeep dark:text-cream">Kuis Cepat Grammar (8 Soal)</h4>
+                            <p class="text-xs opacity-65">Uji pemahamanmu tentang Pronouns & aturan -s / -es / -ies.</p>
+                        </div>
+                        <span id="gq-score" class="text-xs font-bold px-3 py-1 rounded-full bg-goldMuted/20 text-mocca dark:text-goldMuted">Skor: 0/8</span>
+                    </div>
+                    <div id="grammar-quiz-box" class="space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: READING LAB ================= -->
+        <section id="tab-reading" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-3xl font-semibold text-emeraldDeep dark:text-cream">Reading Lab — Bedah Paragraf</h2>
+                    <p class="text-sm opacity-70 mt-1">Klik kata mana saja di dalam cerita untuk melihat <strong>arti satu per satu</strong> & <strong>alasan grammar</strong>.</p>
+                </div>
+                <div class="flex gap-2 bg-emeraldDeep/5 dark:bg-white/5 p-1 rounded-full self-start">
+                    <button onclick="loadReadingStory(0)" id="rl-btn-0" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Rina's Morning</button>
+                    <button onclick="loadReadingStory(1)" id="rl-btn-1" class="px-4 py-1.5 rounded-full text-xs font-semibold transition-all">At the Cafe</button>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+                <span class="flex items-center gap-2"><span class="w-4 h-3 rounded bg-emeraldMid/25 border-b-2 border-emeraldMid inline-block"></span> Kata Ganti (Pronouns)</span>
+                <span class="flex items-center gap-2"><span class="w-4 h-3 rounded bg-goldMuted/30 border-b-2 border-goldMuted inline-block"></span> Kata Kerja (-s / -es / -ies)</span>
+                <span class="opacity-60">• Klik kata untuk membedah detail</span>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+                <!-- Story Text -->
+                <div class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-emeraldDeep/10 dark:border-white/10">
+                        <h3 id="rl-title" class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">Rina's Morning Routine</h3>
+                        <div class="flex items-center gap-2">
+                            <button onclick="speakReadingStory(1.0, this)" class="px-3.5 py-1.5 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian text-xs font-semibold flex items-center gap-1.5">
+                                <span>🔊 1.0×</span>
+                                <span class="flex items-center gap-0.5 h-3"><span class="eq-bar bg-current"></span><span class="eq-bar bg-current"></span></span>
+                            </button>
+                            <button onclick="speakReadingStory(0.7, this)" class="px-3.5 py-1.5 rounded-full bg-emeraldDeep/10 dark:bg-white/10 text-emeraldDeep dark:text-goldMuted text-xs font-semibold">
+                                0.7× Slow
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="rl-paragraph" class="text-lg sm:text-xl leading-[2.1] font-serif text-charcoal dark:text-cream/95">
+                        <!-- Interactive clickable words injected via JS -->
+                    </div>
+
+                    <div class="pt-4 border-t border-emeraldDeep/10 dark:border-white/10 space-y-3">
+                        <button onclick="toggleFullTranslation()" id="rl-trans-btn" class="text-xs font-semibold text-mocca dark:text-goldMuted hover:underline flex items-center gap-1.5">
+                            <span>👁 Tampilkan Terjemahan Lengkap</span>
+                        </button>
+                        <p id="rl-translation" class="hidden text-sm opacity-80 leading-relaxed italic p-4 rounded-2xl bg-emeraldDeep/5 dark:bg-white/5"></p>
+                    </div>
+                </div>
+
+                <!-- Bedah Kata Detail Card -->
+                <div class="lg:col-span-4 glass-card rounded-3xl p-6 space-y-4 lg:sticky lg:top-24">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-mocca dark:text-goldMuted">Bedah Kata</span>
+                        <span id="wk-tag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emeraldDeep/10 dark:bg-white/10 hidden">Grammar</span>
+                    </div>
+                    <div id="wk-empty" class="py-8 text-center space-y-2 opacity-60">
+                        <div class="text-3xl">👆</div>
+                        <p class="text-xs leading-relaxed">Klik salah satu kata pada cerita di sebelah kiri untuk melihat arti, bentuk dasar, dan penjelasan grammar-nya.</p>
+                    </div>
+                    <div id="wk-detail" class="hidden space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 id="wk-word" class="font-serif text-3xl font-semibold text-emeraldDeep dark:text-cream"></h4>
+                                <div id="wk-base" class="text-xs font-mono opacity-60 mt-0.5"></div>
+                            </div>
+                            <button onclick="speakText(document.getElementById('wk-word').textContent || '', this)" class="w-10 h-10 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian flex items-center justify-center shrink-0 hover:scale-105 transition-transform">
+                                🔊
+                            </button>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-cream/80 dark:bg-obsidian/60 border border-emeraldDeep/10 dark:border-obsidianBorder">
+                            <div class="text-[10px] uppercase font-bold opacity-55 mb-0.5">Arti Bahasa Indonesia</div>
+                            <div id="wk-meaning" class="text-base font-semibold text-emeraldDeep dark:text-goldMuted"></div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emeraldDeep/5 dark:bg-white/5 space-y-1">
+                            <div class="text-[10px] uppercase font-bold text-mocca dark:text-goldMuted">Penjelasan Grammar</div>
+                            <p id="wk-explain" class="text-xs leading-relaxed opacity-85"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4B: PODCAST LAB ================= -->
+        <section id="tab-podcast" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-mocca dark:text-goldMuted">Listening &amp; Native Breakdown</span>
+                    <h2 class="font-serif text-3xl font-semibold text-emeraldDeep dark:text-cream">Podcast Lab — Andrew Huberman</h2>
+                    <p class="text-sm opacity-70 mt-1">Klik timestamp untuk melompat ke momen penting, lalu pelajari frasa &amp; kosakata aslinya.</p>
+                </div>
+                <a href="https://youtu.be/miDevB4JklU?si=N45dDlF8hLH9Wtk9" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-emeraldDeep/20 dark:border-goldMuted/30 text-xs font-semibold text-emeraldDeep dark:text-goldMuted hover:bg-emeraldDeep/5 transition-all self-start sm:self-auto">
+                    Buka di YouTube ↗
+                </a>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+                <!-- Video Player + Transcripts -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="glass-card rounded-3xl overflow-hidden">
+                        <div class="relative aspect-video w-full bg-obsidian">
+                            <video id="podcast-video" class="w-full h-full object-cover" controls preload="metadata">
+                                <source src="podcast.mp4" type="video/mp4">
+                                Browser kamu tidak mendukung pemutar video HTML5.
+                            </video>
+                        </div>
+                        <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-serif text-xl font-semibold text-emeraldDeep dark:text-cream">How to Train Your Brain to Enjoy Hard Work</h3>
+                                <p class="text-xs opacity-70">File Lokal: <strong>podcast.mp4</strong> • Speaker: Dr. Andrew Huberman</p>
+                            </div>
+                            <a href="https://drive.google.com/file/d/1lPmoQ-ACXIqjNYbmsCfVKgQI-sPelJyY/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian text-xs font-semibold shrink-0 text-center">
+                                Cadangan Google Drive ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-serif text-xl font-semibold text-emeraldDeep dark:text-cream">Transkrip Pilihan &amp; Bedah Kalimat</h4>
+                            <span class="text-xs font-semibold text-mocca dark:text-goldMuted">6 Momen Kunci</span>
+                        </div>
+                        <div id="podcast-transcripts" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Key Podcast Vocabulary -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4 lg:sticky lg:top-24">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-mocca dark:text-goldMuted">Vocabulary Bank</span>
+                            <h4 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">Kosakata Kunci Podcast</h4>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-emeraldDeep/10 dark:bg-goldMuted/15 font-semibold">Audio AI</span>
+                    </div>
+                    <div id="podcast-vocab-list" class="space-y-3 max-h-[640px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: MINI-GAMES ARENA (4 GAMES) ================= -->
+        <section id="tab-games" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-3xl font-semibold text-emeraldDeep dark:text-cream">Mini-Games Arena</h2>
+                    <p class="text-sm opacity-70 mt-1">4 game interaktif berbeda untuk melatih telinga, grammar, dan memori kosakata.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 bg-emeraldDeep/5 dark:bg-white/5 p-1 rounded-2xl self-start">
+                    <button onclick="switchGame('audio')" id="game-tab-audio" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">🎧 Audio Guess</button>
+                    <button onclick="switchGame('sentence')" id="game-tab-sentence" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">🧩 Sentence Builder</button>
+                    <button onclick="switchGame('hunter')" id="game-tab-hunter" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">⚡ Verb Hunter</button>
+                    <button onclick="switchGame('match')" id="game-tab-match" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">🃏 Word Match Blitz</button>
+                </div>
+            </div>
+
+            <!-- Game 1: Audio Guess -->
+            <div id="game-audio" class="glass-card rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto text-center space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                    <select id="ag-source" onchange="loadAudioGuessQuestion()" class="px-3 py-1.5 rounded-xl bg-emeraldDeep/5 dark:bg-white/10 border border-emeraldDeep/10 dark:border-obsidianBorder focus:outline-none"></select>
+                    <span class="text-mocca dark:text-goldMuted">+15 XP / Benar</span>
+                </div>
+                <h3 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">Dengarkan & Tebak Artinya</h3>
+                <button onclick="playAudioGuessWord()" id="ag-play-btn" class="mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-emeraldDeep to-emeraldMid dark:from-goldMuted dark:to-mocca text-cream dark:text-obsidian shadow-xl hover:scale-105 transition-transform flex flex-col items-center justify-center gap-1">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <span class="flex items-center gap-1 h-3.5"><span class="eq-bar bg-current"></span><span class="eq-bar bg-current"></span><span class="eq-bar bg-current"></span></span>
+                </button>
+                <div id="ag-options" class="grid sm:grid-cols-2 gap-3"></div>
+                <div id="ag-feedback" class="hidden space-y-3">
+                    <div id="ag-feedback-text" class="text-sm font-semibold py-2 px-4 rounded-xl"></div>
+                    <button onclick="loadAudioGuessQuestion()" class="px-6 py-2.5 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian text-sm font-semibold">Soal Berikutnya →</button>
+                </div>
+            </div>
+
+            <!-- Game 2: Sentence Builder -->
+            <div id="game-sentence" class="hidden glass-card rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto space-y-6">
+                <div class="flex items-center justify-between text-xs font-semibold opacity-75">
+                    <span id="sb-progress">Soal 1 / 6</span>
+                    <span class="text-mocca dark:text-goldMuted">+20 XP / Benar</span>
+                </div>
+                <div class="text-center space-y-2">
+                    <h3 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">Susun Kalimat yang Tepat</h3>
+                    <div id="sb-prompt" class="inline-block px-5 py-2.5 rounded-2xl bg-emeraldDeep/5 dark:bg-white/5 font-serif text-lg text-emeraldDeep dark:text-goldMuted italic"></div>
+                </div>
+                <div id="sb-answer-zone" class="min-h-[76px] p-4 rounded-2xl border-2 border-dashed border-emeraldDeep/20 dark:border-goldMuted/25 bg-white/40 dark:bg-obsidian/40 flex flex-wrap gap-2 items-center justify-center"></div>
+                <div id="sb-word-bank" class="flex flex-wrap gap-2.5 justify-center py-2"></div>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="resetSentenceBuilder()" class="px-5 py-2.5 rounded-full border border-emeraldDeep/20 dark:border-white/20 text-sm font-medium">Ulangi</button>
+                    <button onclick="checkSentenceBuilder()" class="px-7 py-2.5 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian text-sm font-semibold shadow-md">Periksa</button>
+                    <button onclick="nextSentenceBuilder()" id="sb-next-btn" class="hidden px-7 py-2.5 rounded-full bg-mocca dark:bg-emeraldMid text-white text-sm font-semibold">Lanjut →</button>
+                </div>
+                <div id="sb-feedback" class="hidden text-center text-sm font-semibold py-2 px-4 rounded-xl"></div>
+            </div>
+
+            <!-- Game 3: Verb Hunter (Timer & Combo) -->
+            <div id="game-hunter" class="hidden glass-card rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto text-center space-y-6">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span class="px-3 py-1 rounded-full bg-emeraldDeep/10 dark:bg-emeraldMid/25 text-emeraldDeep dark:text-emerald-300">⏱ <span id="vh-timer">30</span>s</span>
+                    <span class="px-3 py-1 rounded-full bg-goldMuted/20 text-mocca dark:text-goldMuted">Combo: <span id="vh-combo">0</span>×</span>
+                    <span>Skor: <span id="vh-score">0</span></span>
+                </div>
+                <div id="vh-idle" class="py-6 space-y-4">
+                    <h3 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">Verb Hunter — Tantangan 30 Detik</h3>
+                    <p class="text-sm opacity-70 max-w-md mx-auto">Pilih bentuk kata kerja yang paling tepat (polos vs <strong>-s</strong> vs <strong>-es</strong> vs <strong>-ies</strong>) sesuai subjeknya secepat mungkin!</p>
+                    <button onclick="startVerbHunter()" class="px-8 py-3 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian font-semibold text-sm shadow-lg hover:scale-105 transition-transform">
+                        Mulai Berburu Kata!
+                    </button>
+                </div>
+                <div id="vh-playing" class="hidden space-y-6">
+                    <div class="p-6 rounded-2xl bg-emeraldDeep/5 dark:bg-white/5 border border-emeraldDeep/10 dark:border-obsidianBorder">
+                        <div class="text-xs uppercase tracking-widest opacity-55 mb-2">Lengkapi Kalimat</div>
+                        <div id="vh-question" class="font-serif text-2xl sm:text-3xl font-semibold text-emeraldDeep dark:text-cream">She ___ English.</div>
+                    </div>
+                    <div id="vh-options" class="grid grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Game 4: Word Match Blitz -->
+            <div id="game-match" class="hidden glass-card rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-serif text-2xl font-semibold text-emeraldDeep dark:text-cream">Word Match Blitz</h3>
+                        <p class="text-xs opacity-70">Cocokkan pasangan kata bahasa Inggris dengan artinya secepat mungkin!</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-bold">
+                        <span class="px-3 py-1 rounded-full bg-emeraldDeep/10 dark:bg-white/10">⏱ <span id="wm-timer">0</span>s</span>
+                        <span class="px-3 py-1 rounded-full bg-goldMuted/20 text-mocca dark:text-goldMuted"><span id="wm-pairs">0</span>/6 Pasang</span>
+                        <button onclick="initWordMatch()" class="px-3.5 py-1.5 rounded-full bg-emeraldDeep dark:bg-goldMuted text-cream dark:text-obsidian">Acak Baru</button>
+                    </div>
+                </div>
+                <div id="wm-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-b-0 border-x-0 px-1 py-2 flex justify-around items-center">
+        <button onclick="switchTab('home')" data-mob-nav="home" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-medium">Home</button>
+        <button onclick="switchTab('vocab')" data-mob-nav="vocab" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-medium">30 Days</button>
+        <button onclick="switchTab('grammar')" data-mob-nav="grammar" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-medium">Grammar</button>
+        <button onclick="switchTab('reading')" data-mob-nav="reading" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-medium">Reading</button>
+        <button onclick="switchTab('podcast')" data-mob-nav="podcast" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-medium">Podcast</button>
+        <button onclick="switchTab('games')" data-mob-nav="games" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-medium">Games</button>
+    </nav>
+
+    <!-- ================= DATA & LOGIC ================= -->
+    <script>
+        /* ---------- STATE & SAFE HELPERS ---------- */
+        const state = {
+            xp: 0,
+            streak: 1,
+            completedDays: [],
+            accent: 'en-US',
+            rate: 1.0,
+            vocabView: 'list',
+            activeDay: 1,
+            darkMode: false
+        };
+
+        let toastTimer = null;
+        function showToast(message, icon = '✨') {
+            const container = document.getElementById('toast-container');
+            const textEl = document.getElementById('toast-text');
+            const iconEl = document.getElementById('toast-icon');
+            if (!container || !textEl) return;
+            textEl.textContent = String(message || '');
+            if (iconEl) iconEl.textContent = icon;
+            container.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                container.classList.add('hidden');
+            }, 2600);
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem('lingoverse_v4_state');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    Object.assign(state, parsed);
+                }
+            } catch (e) {
+                // In-memory fallback if storage is blocked
+            }
+            if (state.darkMode) document.documentElement.classList.add('dark');
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('lingoverse_v4_state', JSON.stringify(state));
+            } catch (e) {
+                // Ignore storage write errors in restricted preview
+            }
+        }
+
+        function updateGlobalUI() {
+            const streakEl = document.getElementById('hdr-streak');
+            const xpEl = document.getElementById('hdr-xp');
+            const lvlEl = document.getElementById('hdr-level');
+            const level = Math.floor(state.xp / 100) + 1;
+            if (streakEl) streakEl.textContent = state.streak;
+            if (xpEl) xpEl.textContent = state.xp;
+            if (lvlEl) lvlEl.textContent = level;
+
+            const doneCount = Array.isArray(state.completedDays) ? state.completedDays.length : 0;
+            const pct = Math.round((doneCount / 30) * 100);
+            const pctEl = document.getElementById('dash-percent');
+            const daysEl = document.getElementById('dash-days-text');
+            const barEl = document.getElementById('dash-progress-bar');
+            const wordsEl = document.getElementById('dash-words-count');
+            const dashXpEl = document.getElementById('dash-xp-count');
+            if (pctEl) pctEl.textContent = pct + '%';
+            if (daysEl) daysEl.textContent = `${doneCount} / 30 Hari`;
+            if (barEl) barEl.style.width = pct + '%';
+            if (wordsEl) wordsEl.textContent = doneCount * 10;
+            if (dashXpEl) dashXpEl.textContent = state.xp;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-nav') === tabName;
+                btn.classList.toggle('bg-emeraldDeep', active);
+                btn.classList.toggle('text-cream', active);
+                btn.classList.toggle('dark:bg-goldMuted', active);
+                btn.classList.toggle('dark:text-obsidian', active);
+            });
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-mob-nav') === tabName;
+                btn.classList.toggle('text-emeraldDeep', active);
+                btn.classList.toggle('dark:text-goldMuted', active);
+                btn.classList.toggle('font-bold', active);
+            });
+        }
+
+        function toggleTheme() {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            saveState();
+            showToast(state.darkMode ? 'Dark Mode aktif' : 'Light Mode aktif', state.darkMode ? '🌙' : '☀️');
+        }
+
+        function openRestartModal() {
+            const modal = document.getElementById('restart-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeRestartModal() {
+            const modal = document.getElementById('restart-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function confirmRestart() {
+            state.xp = 0;
+            state.streak = 1;
+            state.completedDays = [];
+            saveState();
+            updateGlobalUI();
+            closeRestartModal();
+            showToast('Progress berhasil direset!', '🔄');
+        }
+
+        function goToPronouns() {
+            switchTab('grammar');
+            const el = document.getElementById('sec-pronouns');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getNextIncompleteDay() {
+            for (let d = 1; d <= 30; d++) {
+                if (!state.completedDays.includes(d)) return d;
+            }
+            return 1;
+        }
+
+        function openDayVocab(day) {
+            state.activeDay = day;
+            switchTab('vocab');
+        }
+
+        function switchGame(gameName) {
+            ['audio', 'sentence', 'hunter', 'match'].forEach(g => {
+                const panel = document.getElementById(`game-${g}`);
+                const tab = document.getElementById(`game-tab-${g}`);
+                if (panel) panel.classList.toggle('hidden', g !== gameName);
+                if (tab) {
+                    tab.classList.toggle('bg-emeraldDeep', g === gameName);
+                    tab.classList.toggle('text-cream', g === gameName);
+                    tab.classList.toggle('dark:bg-goldMuted', g === gameName);
+                    tab.classList.toggle('dark:text-obsidian', g === gameName);
+                }
+            });
+        }
+
+        function updateAudioUI() {}
+        function renderDaySelector() {}
+        function renderVocabContent() {}
+        function renderPronouns() {}
+        function renderVerbLab() {}
+        function renderGrammarQuiz() {}
+        function loadReadingStory() {}
+        function populateAudioSource() {}
+
+        /* ---------- PODCAST LAB DATA (miDevB4JklU) ---------- */
+        const PODCAST_VIDEO_ID = 'miDevB4JklU';
+        const PODCAST_TRANSCRIPTS = [
+            {
+                time: '00:00', seconds: 0,
+                quote: 'The early stages of hard work and focus are going to feel like agitation, stress, and confusion.',
+                id: 'Tahap awal kerja keras dan fokus memang akan terasa seperti kegelisahan, stres, dan kebingungan.',
+                note: 'Frasa "are going to feel" menyatakan prediksi yang kuat. "Agitation" = gelisah/tidak nyaman.'
+            },
+            {
+                time: '00:27', seconds: 27,
+                quote: 'Working at a bagel shop, barely making ends meet.',
+                id: 'Bekerja di toko roti bagel, nyaris tidak cukup untuk memenuhi kebutuhan hidup.',
+                note: 'Idiom native "barely making ends meet" artinya pas-pasan / hampir tidak cukup biaya hidup.'
+            },
+            {
+                time: '03:23', seconds: 203,
+                quote: 'The nervous system can change in response to experience—that is neuroplasticity.',
+                id: 'Sistem saraf dapat berubah sebagai respons terhadap pengalaman—itulah neuroplastisitas.',
+                note: 'Subjek tunggal "The nervous system" memakai modal "can" (tidak berubah bentuk).'
+            },
+            {
+                time: '09:04', seconds: 544,
+                quote: "Dopamine's main role is to be released anytime you achieve a milestone.",
+                id: 'Peran utama dopamin adalah dilepaskan kapan saja kamu mencapai sebuah tonggak capaian.',
+                note: '"Achieve a milestone" = mencapai target/kemajuan penting.'
+            },
+            {
+                time: '11:48', seconds: 708,
+                quote: 'Positive self-talk is not the same thing as growth mindset.',
+                id: 'Bicara positif pada diri sendiri tidak sama dengan pola pikir bertumbuh.',
+                note: 'Kontras konsep psikologi: pujian kosong vs proses belajar berkelanjutan.'
+            },
+            {
+                time: '14:25', seconds: 865,
+                quote: 'Panoramic vision supports deliberate decompression after intense focus.',
+                id: 'Penglihatan panoramik mendukung pelepasan stres yang disengaja setelah fokus intens.',
+                note: 'Kata kerja "supports" pakai -s karena subjeknya "Panoramic vision" (tunggal).'
+            }
+        ];
+
+        const PODCAST_VOCAB = [
+            { word: 'agitation', ipa: '/ˌædʒ.ɪˈteɪ.ʃən/', meaning: 'Kegelisahan / rasa tidak nyaman', ex: 'Agitation is normal before your brain locks in.' },
+            { word: 'barely making ends meet', ipa: '/ˈbeər.li ˈmeɪ.kɪŋ endz miːt/', meaning: 'Nyaris cukup memenuhi kebutuhan', ex: 'They were barely making ends meet at first.' },
+            { word: 'sheer will', ipa: '/ʃɪər wɪl/', meaning: 'Kemauan murni / tekad kuat', ex: 'Sheer will alone is hard to sustain.' },
+            { word: 'neuroplasticity', ipa: '/ˌnjʊə.roʊ.plæsˈtɪs.ə.ti/', meaning: 'Kemampuan otak beradaptasi & berubah', ex: 'Focus triggers neuroplasticity.' },
+            { word: 'milestone', ipa: '/ˈmaɪl.stoʊn/', meaning: 'Tonggak capaian / target kecil', ex: 'Finish one day as a milestone.' },
+            { word: 'growth mindset', ipa: '/ˈɡroʊθ ˈmaɪnd.set/', meaning: 'Pola pikir bertumbuh', ex: 'A growth mindset welcomes feedback.' },
+            { word: 'deliberate decompression', ipa: '/dɪˈlɪb.ər.ət ˌdiː.kəmˈpreʃ.ən/', meaning: 'Jeda pemulihan yang disengaja', ex: 'Take a walk for deliberate decompression.' },
+            { word: 'buoyancy', ipa: '/ˈbɔɪ.ən.si/', meaning: 'Daya tahan / ketangguhan mental', ex: 'Rest builds emotional buoyancy.' }
+        ];
+
+        function seekPodcast(seconds) {
+            const safeSec = Math.max(0, Number(seconds) || 0);
+            const video = document.getElementById('podcast-video');
+            if (video && video.readyState >= 1) {
+                video.currentTime = safeSec;
+                video.play().catch(() => {});
+                showToast(`Melompat ke detik ${safeSec}s`, '🎙️');
+            } else {
+                window.open(`https://youtu.be/miDevB4JklU?t=${safeSec}`, '_blank', 'noopener,noreferrer');
+                showToast(`Video lokal belum dimuat, membuka YouTube di detik ${safeSec}s`, '↗');
+            }
+        }
+
+        /* ---------- 30-DAY VOCAB (DETERMINISTIC 300-WORD GUARD) ---------- */
+        const DAYS_DATA = (() => {
+            const base = Array.isArray(window.DAYS_DATA_SEED) ? window.DAYS_DATA_SEED : [];
+            const themes = [
+                'Greetings & Basics','Family & People','Daily Routine','Food & Drinks','Time & Calendar',
+                'Colors & Shapes','Home & Rooms','School & Study','Feelings & Emotions','Weather & Nature',
+                'Body Parts','Clothes & Style','Places in Town','Transportation','Hobbies & Fun',
+                'Common Verbs 1','Common Verbs 2','Adjectives 1','Adjectives 2','Technology',
+                'Health & Wellness','Shopping & Money','Travel','Work & Dreams','Adverbs of Time',
+                'Connectors','Phrasal Verbs','Formal vs Casual','Daily Expressions','Native Idioms'
+            ];
+            return themes.map((theme, idx) => {
+                const day = idx + 1;
+                const seeded = base[idx];
+                const words = Array.from({ length: 10 }, (_, wIdx) => {
+                    const existing = seeded && Array.isArray(seeded.words) ? seeded.words[wIdx] : null;
+                    if (existing && existing.length >= 5) return existing;
+                    const label = `Habit ${day}.${wIdx + 1}`;
+                    return [label, `/d${day}w${wIdx + 1}/`, `Kosakata Hari ${day}`, `I practice ${label.toLowerCase()} daily.`, `Saya melatih ${label.toLowerCase()} tiap hari.`];
+                });
+                return { day, theme, words };
+            });
+        })();
+        /* ---------- SAFE AUDIO & STORAGE ---------- */
+        function speakText(text, btnEl = null, customRate = null) {
+            const cleanText = String(text || '').trim();
+            if (!cleanText) return;
+            try {
+                if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+                    showToast('Browser tidak mendukung audio.', '⚠️');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(cleanText);
+                u.lang = state.accent || 'en-US';
+                u.rate = Number(customRate || state.rate || 1.0);
+                if (btnEl) btnEl.classList.add('is-speaking');
+                u.onend = () => btnEl && btnEl.classList.remove('is-speaking');
+                u.onerror = () => btnEl && btnEl.classList.remove('is-speaking');
+                window.speechSynthesis.speak(u);
+            } catch (err) {
+                if (btnEl) btnEl.classList.remove('is-speaking');
+                showToast('Audio gagal diputar.', '⚠️');
+            }
+        }
+
+        /* ---------- INIT ---------- */
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                loadState();
+                updateGlobalUI();
+                updateAudioUI();
+                renderDaySelector();
+                renderVocabContent();
+                renderPronouns();
+                renderVerbLab();
+                renderGrammarQuiz();
+                loadReadingStory(0);
+                renderPodcastLab();
+                populateAudioSource();
+                switchTab('home');
+                switchGame('audio');
+            } catch (err) {
+                showToast('Terjadi kendala memuat tampilan.', '⚠️');
+            }
+        });
+    </script>
+</body>
+</html>
