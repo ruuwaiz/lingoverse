@@ -816,7 +816,44 @@
             return 1;
         }
 
-        /* ---------- SAFE AUDIO ---------- */
+               /* ---------- SAFE AUDIO (FIXED VOICE SELECTION) ---------- */
+        let cachedVoices = [];
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        }
+
+        function getBestEnglishVoice(targetLang) {
+            if (!cachedVoices.length) loadVoices();
+            const langLower = String(targetLang || 'en-US').toLowerCase();
+            const isUK = langLower.includes('gb');
+
+            // 1. Prioritas utama: Google US/UK English
+            let voice = cachedVoices.find(v => {
+                const name = v.name.toLowerCase();
+                const lang = v.lang.toLowerCase().replace('_', '-');
+                if (isUK) return (lang === 'en-gb') && (name.includes('google') || name.includes('natural') || name.includes('samantha'));
+                return (lang === 'en-us') && (name.includes('google') || name.includes('natural') || name.includes('samantha'));
+            });
+
+            // 2. Fallback: Voice apa saja yang cocok persis dengan en-US / en-GB
+            if (!voice) {
+                voice = cachedVoices.find(v => v.lang.toLowerCase().replace('_', '-') === langLower);
+            }
+
+            // 3. Fallback: Voice bahasa Inggris mana saja (en-*)
+            if (!voice) {
+                voice = cachedVoices.find(v => v.lang.toLowerCase().startsWith('en'));
+            }
+            return voice || null;
+        }
+
         function speakText(text, btnEl = null, customRate = null) {
             const clean = String(text || '').trim();
             if (!clean) return;
@@ -826,9 +863,18 @@
                     return;
                 }
                 window.speechSynthesis.cancel();
+                const targetLang = state.accent || 'en-US';
                 const u = new SpeechSynthesisUtterance(clean);
-                u.lang = state.accent || 'en-US';
+                u.lang = targetLang;
                 u.rate = Number(customRate || state.rate || 1.0);
+                u.pitch = 1.0;
+
+                const bestVoice = getBestEnglishVoice(targetLang);
+                if (bestVoice) {
+                    u.voice = bestVoice;
+                    u.lang = bestVoice.lang;
+                }
+
                 if (btnEl) btnEl.classList.add('is-speaking');
                 u.onend = () => btnEl && btnEl.classList.remove('is-speaking');
                 u.onerror = () => btnEl && btnEl.classList.remove('is-speaking');
@@ -837,6 +883,7 @@
                 if (btnEl) btnEl.classList.remove('is-speaking');
             }
         }
+
 
         /* ---------- 30-DAY VOCAB ---------- */
         const DAY_THEMES = [
