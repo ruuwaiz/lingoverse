@@ -214,6 +214,32 @@
         </div>
     </header>
 
+    <!-- GLOBAL AUDIO CONTROL BAR (TERSEDIA DI SEMUA BAGIAN) -->
+    <div class="sticky top-16 z-30 border-b border-emeraldDeep/10 dark:border-goldMuted/15 bg-cream/90 dark:bg-obsidian/90 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-semibold text-emeraldDeep dark:text-goldMuted">
+                <span>🔊</span>
+                <span class="hidden sm:inline">Pengaturan Suara Global</span>
+                <span class="sm:hidden">Audio</span>
+                <span id="global-voice-badge" class="hidden md:inline-block px-2 py-0.5 rounded-full bg-emeraldDeep/10 dark:bg-white/10 text-[10px] font-medium opacity-80"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Aksen US/UK -->
+                <div class="flex items-center bg-emeraldDeep/5 dark:bg-white/5 p-0.5 rounded-xl font-semibold">
+                    <button onclick="setAccent('en-US')" data-accent-btn="en-US" class="global-accent-btn px-2.5 py-1 rounded-lg transition-all">US 🇺🇸</button>
+                    <button onclick="setAccent('en-GB')" data-accent-btn="en-GB" class="global-accent-btn px-2.5 py-1 rounded-lg transition-all">UK 🇬🇧</button>
+                </div>
+                <!-- Kecepatan -->
+                <div class="flex items-center bg-emeraldDeep/5 dark:bg-white/5 p-0.5 rounded-xl font-semibold">
+                    <button onclick="setRate(0.7)" data-rate-btn="0.7" class="global-rate-btn px-2.5 py-1 rounded-lg transition-all">0.7×</button>
+                    <button onclick="setRate(0.85)" data-rate-btn="0.85" class="global-rate-btn px-2.5 py-1 rounded-lg transition-all">0.85×</button>
+                    <button onclick="setRate(1.0)" data-rate-btn="1.0" class="global-rate-btn px-2.5 py-1 rounded-lg transition-all">1.0×</button>
+                    <button onclick="setRate(1.2)" data-rate-btn="1.2" class="global-rate-btn px-2.5 py-1 rounded-lg transition-all">1.2×</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MAIN -->
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 pb-28 lg:pb-16">
 
@@ -740,11 +766,35 @@
             toastTimer = setTimeout(() => container.classList.add('hidden'), 2600);
         }
 
+        function updateDailyStreak() {
+            const today = new Date();
+            const todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+            if (!state.lastVisitDate) {
+                state.lastVisitDate = todayStr;
+                if (!state.streak || state.streak < 1) state.streak = 1;
+                saveState();
+                return;
+            }
+            if (state.lastVisitDate === todayStr) return;
+
+            const last = new Date(state.lastVisitDate + 'T00:00:00');
+            const curr = new Date(todayStr + 'T00:00:00');
+            const diffDays = Math.round((curr - last) / (1000 * 60 * 60 * 24));
+            if (diffDays === 1) {
+                state.streak = (state.streak || 1) + 1;
+            } else if (diffDays > 1) {
+                state.streak = 1;
+            }
+            state.lastVisitDate = todayStr;
+            saveState();
+        }
+
         function loadState() {
             try {
                 const raw = localStorage.getItem('lingoverse_v4_state');
                 if (raw) Object.assign(state, JSON.parse(raw));
             } catch (e) {}
+            updateDailyStreak();
             if (state.darkMode) document.documentElement.classList.add('dark');
         }
 
@@ -816,7 +866,7 @@
             return 1;
         }
 
-               /* ---------- SAFE AUDIO (FIXED VOICE SELECTION) ---------- */
+        /* ---------- SAFE AUDIO (FIXED VOICE SELECTION) ---------- */
         let cachedVoices = [];
         function loadVoices() {
             if (!('speechSynthesis' in window)) return;
@@ -883,7 +933,6 @@
                 if (btnEl) btnEl.classList.remove('is-speaking');
             }
         }
-
 
         /* ---------- 30-DAY VOCAB ---------- */
         const DAY_THEMES = [
@@ -1295,20 +1344,37 @@
 
         /* ---------- VOCAB UI ---------- */
         function updateAudioUI() {
-            const setActive = (id, isAct) => {
-                const el = document.getElementById(id);
+            const setActiveEl = (el, isAct) => {
                 if (!el) return;
                 el.classList.toggle('bg-emeraldDeep', isAct);
                 el.classList.toggle('text-cream', isAct);
                 el.classList.toggle('dark:bg-goldMuted', isAct);
                 el.classList.toggle('dark:text-obsidian', isAct);
             };
+            const setActive = (id, isAct) => setActiveEl(document.getElementById(id), isAct);
+
+            // Tombol lokal di tab Vocab
             setActive('btn-us', state.accent === 'en-US');
             setActive('btn-uk', state.accent === 'en-GB');
             setActive('btn-fast', state.rate === 1.0);
             setActive('btn-slow', state.rate === 0.7);
             setActive('view-list', state.vocabView === 'list');
             setActive('view-cards', state.vocabView === 'cards');
+
+            // Tombol global di semua tab
+            document.querySelectorAll('.global-accent-btn').forEach(btn => {
+                setActiveEl(btn, btn.getAttribute('data-accent-btn') === state.accent);
+            });
+            document.querySelectorAll('.global-rate-btn').forEach(btn => {
+                setActiveEl(btn, Number(btn.getAttribute('data-rate-btn')) === Number(state.rate));
+            });
+
+            // Badge nama voice aktif
+            const vBadge = document.getElementById('global-voice-badge');
+            if (vBadge && typeof getBestEnglishVoice === 'function') {
+                const v = getBestEnglishVoice(state.accent);
+                vBadge.textContent = v ? v.name : state.accent;
+            }
         }
         function setAccent(acc) { state.accent = acc; saveState(); updateAudioUI(); showToast(`Aksen: ${acc}`, '🔊'); }
         function setRate(r) { state.rate = r; saveState(); updateAudioUI(); showToast(`Kecepatan: ${r}×`, '⚡'); }
